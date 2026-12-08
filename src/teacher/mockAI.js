@@ -167,6 +167,191 @@ export function mockDraft({ subject, count }) {
   return finalize(algebraPool(rng), count)
 }
 
+function normalizeAnswer(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/[«»"]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function isAnswerOk(task, value) {
+  if (task.kind === 'choice') {
+    return Number(value) === task.correctIndex
+  }
+
+  const given = normalizeAnswer(value)
+  const expected = normalizeAnswer(task.answer)
+
+  if (!given) return false
+  if (given === expected) return true
+
+  const sortWords = (text) => text.split(' ').filter(Boolean).sort().join(' ')
+  return sortWords(given) === sortWords(expected)
+}
+
+export function mockCheckExamAnswers({ tasks = [], answers = [] }) {
+  const results = tasks.map((task, taskIndex) => {
+    const answer = answers.find((item) => item.taskIndex === taskIndex) || {}
+    const ok = isAnswerOk(task, answer.value)
+    const maxPoints = task.maxPoints || task.points || 1
+
+    return {
+      taskIndex,
+      kind: task.kind,
+      ok,
+      earned: ok ? maxPoints : 0,
+      maxPoints,
+      correctAnswer:
+        task.kind === 'choice' ? task.options?.[task.correctIndex] : task.answer,
+      explanation:
+        task.kind === 'choice'
+          ? ok
+            ? 'Верный ответ: задание засчитано.'
+            : 'Задание решено неверно: выбранный вариант не подходит к условию.'
+          : task.explanation || 'Проверка ответа.',
+      feedback: ok
+        ? 'Отлично — ответ верный.'
+        : task.feedback || 'Перечитайте задание и попробуйте ещё раз.',
+    }
+  })
+
+  const totalEarned = results.reduce((sum, item) => sum + item.earned, 0)
+  const maxPoints = results.reduce((sum, item) => sum + item.maxPoints, 0)
+
+  return { results, totalEarned, maxPoints }
+}
+
+export function mockGenerateCourse({ subject = 'предмет', errors = [] }) {
+  const failed = errors.filter((error) => !error?.ok)
+
+  const lessons = [
+    {
+      id: 'lesson-1',
+      title: 'Правило и его границы',
+      goal: 'Освоить базовое правило, которое проверял первый пробник.',
+      content: `Повторяем основу по теме из предмета «${subject}». Внимательно читаем условие и выписываем правило.`,
+      tasks: ['Решите два тренировочных задания по этой теме самостоятельно.'],
+    },
+    {
+      id: 'lesson-2',
+      title: 'Типичные ошибки',
+      goal: 'Избежать самых частых ошибок, которые заметил ИИ.',
+      content: 'Разбираем типичные ошибки: где ученики чаще всего сбиваются, и как проверять себя до отправки ответа.',
+      tasks: ['Потренируйтесь в формате пробника ещё раз после урока.'],
+    },
+  ]
+
+  if (failed.length > 0) {
+    lessons.push({
+      id: 'lesson-3',
+      title: 'Индивидуальный разбор',
+      goal: 'Закрепить именно ту тему, где был пробел.',
+      content: `Подробно разбираем первое неверное задание: ${failed[0].taskText || 'предметная тема'}.`,
+      tasks: ['Составьте свой пример и проверьте его по правилу.'],
+    })
+  }
+
+  return { lessons }
+}
+
+// ---------- Демонстрационные проверки письменных работ ----------
+
+// Правдоподобная заглушка проверки по критериям: первый критерий оценён
+// полностью, дальше балл убывает — так выглядит настоящий разбор.
+export function mockGradeEssay({ criteria = [] } = {}) {
+  const graded = criteria.map((criterion, index) => {
+    const maxScore = criterion.maxScore || 1
+    const score = index === 0 ? maxScore : Math.max(0, maxScore - (index % 2))
+
+    return {
+      id: criterion.id,
+      score,
+      maxScore,
+      comment:
+        'Демонстрационный режим без ИИ: балл выставлен по шаблону, проверьте работу сами.',
+    }
+  })
+
+  return {
+    criteria: graded,
+    totalEarned: graded.reduce((sum, item) => sum + item.score, 0),
+  }
+}
+
+// Типовые ошибки для демо-проверки грамотности. Цитата подставляется,
+// только если она действительно встречается в тексте работы.
+const DEMO_ERRORS = [
+  {
+    marker: 'различять',
+    type: 'орфография',
+    original: 'различять',
+    correction: 'различать',
+    comment: 'Безударная гласная в корне: проверочное слово — «различие».',
+  },
+  {
+    marker: 'способствует развитию речи',
+    type: 'речь',
+    original: 'способствует развитию речи',
+    correction: 'способствует развитию речи',
+  },
+]
+
+export function mockGradeLiteracy({ works = [] } = {}) {
+  const errors = []
+
+  works.forEach((work) => {
+    const text = String(work?.text ?? '')
+    const found = DEMO_ERRORS.filter(
+      (error) => error.marker && text.includes(error.marker),
+    )
+
+    if (found.length > 0) {
+      found.forEach((error) => {
+        errors.push({
+          workId: work.id,
+          type: error.type,
+          original: error.original,
+          correction: error.correction,
+          comment: `Демонстрационный режим без ИИ. ${error.comment}`.trim(),
+        })
+      })
+      return
+    }
+
+    // Демо-запись, чтобы показать формат разбора даже на «чистой» работе.
+    const quote = text.split(/\s+/).slice(0, 4).join(' ')
+
+    if (quote) {
+      errors.push({
+        workId: work.id,
+        type: 'речь',
+        original: quote,
+        correction: quote,
+        comment:
+          'Демонстрационный режим без ИИ: запись показывает формат разбора, ошибки в цитате нет.',
+      })
+    }
+  })
+
+  return { errors }
+}
+
+// Демонстрационный урок: теория — общий шаблон, практика — задания
+// из демо-пробника (они проверяются по ключу, как настоящие).
+export function mockGenerateLesson({ skillTitle = 'Умение', skillDescription = '' } = {}) {
+  const lesson = {
+    title: skillTitle,
+    goal: `Разобраться, как выполнять задания на умение «${skillTitle}».`,
+    content: `Демонстрационный режим без ИИ. Повторим правило для умения «${skillTitle}»${skillDescription ? ` (${skillDescription})` : ''}: читаем задание внимательно, применяем правило по шагам и проверяем себя по ключу.`,
+    example: 'Разбор образца: читаем условие, применяем правило, сверяемся с ключом.',
+  }
+
+  const practice = finalize(RUSSIAN, 3)
+
+  return { lesson, items: practice.items, warnings: practice.warnings }
+}
+
 // Демонстрационная презентация: структура настоящая, содержание —
 // шаблонное. Нужна, чтобы проверить редактор и сборку .pptx без сервера.
 export function mockPresentation({ topic, count }) {

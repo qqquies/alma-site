@@ -183,6 +183,168 @@ export async function generateDraft(params) {
   return result
 }
 
+// ---------- Проверка ответов по пробнику ----------
+
+export async function checkExamAnswers(params) {
+  if (MOCK) {
+    const { mockCheckExamAnswers } = await loadMock()
+    return mockCheckExamAnswers(params)
+  }
+
+  const data = await postToAI(
+    { ...params, kind: 'check' },
+    'Не удалось связаться с проверкой ответов. Попробуйте ещё раз.',
+  )
+
+  const results = Array.isArray(data?.results) ? data.results : []
+  const maxPoints = results.reduce(
+    (sum, item) => sum + (Number(item?.maxPoints) || 0),
+    0,
+  )
+
+  if (results.length === 0) {
+    throw new Error('Проверка не вернула ни одного результата. Попробуйте ещё раз.')
+  }
+
+  const totalEarned = results.reduce(
+    (sum, item) => sum + (Number(item?.earned) || 0),
+    0,
+  )
+
+  return { results, totalEarned, maxPoints }
+}
+
+// ---------- Индивидуальный курс устранения ошибок ----------
+
+export async function generateExamCourse(params) {
+  if (MOCK) {
+    const { mockGenerateCourse } = await loadMock()
+    return mockGenerateCourse(params)
+  }
+
+  const data = await postToAI(
+    { ...params, kind: 'course' },
+    'Не удалось связаться с генератором курса. Попробуйте ещё раз.',
+  )
+
+  const lessons = Array.isArray(data?.lessons) ? data.lessons : []
+
+  if (lessons.length === 0) {
+    throw new Error('Генератор курса не вернул ни одного урока. Попробуйте ещё раз.')
+  }
+
+  return { lessons }
+}
+
+// ---------- Проверка развёрнутых работ по критериям ----------
+
+// Баллы по официальным критериям одной работы (изложение, сочинение).
+// Грамотность (ГК1–ГК4, ФК1, К7–К10) здесь НЕ возвращается: её считает
+// код пробника по списку ошибок из gradeLiteracy.
+export async function gradeEssay(params) {
+  if (MOCK) {
+    const { mockGradeEssay } = await loadMock()
+    return mockGradeEssay(params)
+  }
+
+  const data = await postToAI(
+    { ...params, kind: 'grade' },
+    'Не удалось связаться с проверкой работы. Попробуйте ещё раз.',
+  )
+
+  const requested = Array.isArray(params?.criteria) ? params.criteria : []
+  const scored = Array.isArray(data?.criteria) ? data.criteria : []
+
+  if (scored.length === 0) {
+    throw new Error(
+      'Проверка не вернула ни одной оценки по критериям. Попробуйте ещё раз.',
+    )
+  }
+
+  const maxById = new Map(
+    requested.map((criterion) => [String(criterion?.id ?? ''), criterion]),
+  )
+
+  const criteria = scored.map((raw) => {
+    const id = String(raw?.id ?? '')
+    const requestedCriterion = maxById.get(id)
+    const score = Math.max(0, Number(raw?.score) || 0)
+    const maxScore = requestedCriterion?.maxScore || 0
+
+    return {
+      id,
+      score: maxScore ? Math.min(score, maxScore) : score,
+      maxScore,
+      comment: String(raw?.comment ?? '').trim(),
+    }
+  })
+
+  return {
+    criteria,
+    totalEarned: criteria.reduce((sum, item) => sum + item.score, 0),
+  }
+}
+
+// Список ошибок с цитатами по нескольким письменным работам. Пустой список —
+// нормальный результат («ошибок не найдено»), ошибкой он не считается.
+export async function gradeLiteracy(params) {
+  if (MOCK) {
+    const { mockGradeLiteracy } = await loadMock()
+    return mockGradeLiteracy(params)
+  }
+
+  const data = await postToAI(
+    { ...params, kind: 'literacy' },
+    'Не удалось связаться с поиском ошибок. Попробуйте ещё раз.',
+  )
+
+  const errors = Array.isArray(data?.errors) ? data.errors : []
+
+  return { errors }
+}
+
+// ---------- Урок по одному умению ----------
+
+// Урок по одному умению из карты пробелов: теория, пример и практика,
+// которую браузер проверяет по ключу без обращения к модели.
+export async function generateLesson(params) {
+  if (MOCK) {
+    const { mockGenerateLesson } = await loadMock()
+    return mockGenerateLesson(params)
+  }
+
+  const data = await postToAI(
+    { ...params, kind: 'lesson' },
+    'Не удалось связаться с генератором урока. Попробуйте ещё раз.',
+  )
+
+  const raw = data?.lesson
+  const title = String(raw?.title ?? '').trim()
+
+  if (!title) {
+    throw new Error('Модель не вернула урок. Попробуйте ещё раз.')
+  }
+
+  const result = normalize({ items: data?.items })
+
+  if (result.items.length === 0) {
+    throw new Error(
+      'Урок вернулся без корректной практики. Попробуйте ещё раз.',
+    )
+  }
+
+  return {
+    lesson: {
+      title,
+      goal: String(raw?.goal ?? '').trim(),
+      content: String(raw?.content ?? '').trim(),
+      example: String(raw?.example ?? '').trim(),
+    },
+    items: result.items,
+    warnings: result.warnings,
+  }
+}
+
 // ---------- Презентации ----------
 
 // Слайд считается корректным, если у него есть заголовок, а пункты —
