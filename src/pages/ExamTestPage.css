@@ -1,0 +1,515 @@
+.exam-page {
+  max-width: 860px;
+}
+
+.exam-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 26px;
+}
+
+.exam-back:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.exam-lead {
+  margin-top: 14px;
+  color: var(--color-text-dim);
+  font-size: 16px;
+  max-width: 720px;
+}
+
+.exam-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.exam-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.exam-note {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--color-text-dim);
+}
+
+.exam-structure {
+  margin-top: 22px;
+  padding: 18px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.exam-structure h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.exam-structure ul {
+  margin-left: 20px;
+  color: var(--color-text-dim);
+  font-size: 14.5px;
+  display: grid;
+  gap: 5px;
+}
+
+.exam-structure strong {
+  color: var(--color-text);
+}
+
+.exam-rules {
+  margin-top: 28px;
+  padding: 20px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.exam-rules h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.exam-rules ul {
+  margin-left: 20px;
+  color: var(--color-text-dim);
+  font-size: 14.5px;
+  display: grid;
+  gap: 6px;
+}
+
+.exam-field {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.exam-field label {
+  font-size: 14px;
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+.exam-field input {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.exam-field input:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.exam-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-dim);
+  font-size: 13.5px;
+}
+
+.exam-error {
+  margin-top: 18px;
+  color: var(--color-danger);
+  font-size: 14.5px;
+}
+
+.exam-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.exam-linklike {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-text-dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exam-linklike:hover {
+  color: var(--color-text);
+}
+
+.exam-progress {
+  color: var(--color-text-dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exam-textarea {
+  width: 100%;
+  background: var(--color-bg-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.exam-textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.exam-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 70px 0;
+  color: var(--color-text-dim);
+}
+
+.exam-score {
+  margin-top: 26px;
+  padding: 22px 26px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.exam-score-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-accent-strong);
+}
+
+.exam-score-max {
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
+
+.exam-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.exam-verdict svg {
+  color: var(--color-accent-strong);
+  flex-shrink: 0;
+}
+
+.exam-answer {
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: var(--color-text-dim);
+}
+
+.exam-answer-label {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.exam-lesson {
+  margin-top: 26px;
+  padding: 22px 26px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.exam-lesson-title {
+  font-size: 22px;
+}
+
+.exam-lesson-goal {
+  margin-top: 6px;
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.exam-lesson-content {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.exam-lesson-tasks {
+  margin: 14px 0 18px 20px;
+  color: var(--color-text-dim);
+  font-size: 14.5px;
+  display: grid;
+  gap: 6px;
+}
+
+.spin {
+  animation: exam-spin 0.9s linear infinite;
+}
+
+/* ---------- Текст заданий (источник) ---------- */
+
+.exam-passage {
+  margin-top: 26px;
+  padding: 20px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.exam-passage-title {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.exam-passage-author {
+  margin-top: 4px;
+  color: var(--color-text-dim);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.exam-passage-text {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+  text-align: justify;
+}
+
+/* ---------- Условия и критерии задания ---------- */
+
+.exam-task-title {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--color-accent-strong);
+  font-size: 15px;
+}
+
+.exam-instruction {
+  margin-top: 10px;
+  margin-left: 20px;
+  color: var(--color-text-dim);
+  font-size: 14px;
+  display: grid;
+  gap: 5px;
+}
+
+.exam-criteria {
+  margin-top: 14px;
+  border-top: 1px dashed var(--color-border);
+  padding-top: 10px;
+  font-size: 13.5px;
+  color: var(--color-text-dim);
+}
+
+.exam-criteria summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.exam-criteria ul {
+  margin-top: 10px;
+  margin-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.exam-criteria li {
+  display: grid;
+  gap: 2px;
+}
+
+.exam-criteria strong {
+  color: var(--color-text);
+}
+
+/* ---------- Итог по критериям и грамотность ---------- */
+
+.exam-criteria-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--color-text-dim);
+}
+
+.exam-criteria-list li {
+  display: grid;
+  gap: 2px;
+  border-top: 1px dashed var(--color-border);
+  padding-top: 8px;
+}
+
+.exam-criteria-list strong {
+  color: var(--color-text);
+}
+
+.exam-errors {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.exam-errors-title {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.exam-errors ul {
+  margin-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--color-text-dim);
+}
+
+.exam-literacy {
+  margin-top: 16px;
+}
+
+/* ---------- Поля ввода ---------- */
+
+.exam-input {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-bg-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.exam-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.exam-wordcount {
+  margin-top: 8px;
+  color: var(--color-text-dim);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.exam-wordcount--short {
+  color: var(--color-danger);
+}
+
+/* ---------- Соответствие (два столбца) ---------- */
+
+.exam-matching {
+  display: grid;
+  gap: 16px;
+}
+
+.exam-matching-right {
+  margin-left: 22px;
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+  color: var(--color-text-dim);
+}
+
+.exam-matching-left {
+  display: grid;
+  gap: 10px;
+}
+
+.exam-matching-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.exam-matching-label {
+  font-size: 14.5px;
+  color: var(--color-text);
+}
+
+.exam-matching-label strong {
+  color: var(--color-accent-strong);
+}
+
+.exam-matching-select {
+  flex-shrink: 0;
+  min-width: 74px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.exam-matching-select:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.exam-essay-choices {
+  margin-bottom: 14px;
+}
+
+@keyframes exam-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

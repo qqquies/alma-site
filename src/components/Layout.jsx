@@ -8,6 +8,7 @@ import './Layout.css'
 const NAV_ITEMS = [
   { label: 'Главная', to: '/', end: true },
   { label: 'Уроки', to: '/modules' },
+  { label: 'Экзамены', to: '/exams' },
   { label: 'О проекте', to: '/about' },
 ]
 
@@ -104,6 +105,7 @@ function Layout({ children }) {
 
           <nav className="footer-nav" aria-label="Навигация в подвале">
             <Link to="/modules">Уроки</Link>
+            <Link to="/exams">Экзамены</Link>
             <Link to="/teacher">Для учителя</Link>
             <Link to="/about">О проекте</Link>
           </nav>

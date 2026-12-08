@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import {
   BrainCircuit,
+  ClipboardList,
   GraduationCap,
   MousePointerClick,
   Presentation,
@@ -34,6 +35,12 @@ const FEATURES = [
     number: '04',
     title: 'Печать и презентации',
     text: 'Работы собираются в два варианта и печатаются на A4. Презентация скачивается как редактируемый .pptx.',
+  },
+  {
+    icon: ClipboardList,
+    number: '05',
+    title: 'Пробники с проверкой через ИИ',
+    text: 'ОГЭ и ЕГЭ: письменные ответы пишутся через клавиатуру, ИИ проверяет по условиям и критериям, проставляет баллы и объясняет ошибки.',
   },
 ]
 

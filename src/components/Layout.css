@@ -60,6 +60,10 @@
   color: var(--color-accent-strong);
 }
 
+.logo-spark {
+  fill: var(--color-accent);
+}
+
 .logo-text {
   display: flex;
   flex-direction: column;

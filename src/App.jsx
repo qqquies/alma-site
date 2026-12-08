@@ -10,6 +10,8 @@ import TeacherSubjectPage from './pages/TeacherSubjectPage'
 import TeacherPage from './pages/TeacherPage'
 import PresentationPage from './pages/PresentationPage'
 import AboutPage from './pages/AboutPage'
+import ExamHomePage from './pages/ExamHomePage'
+import ExamTestPage from './pages/ExamTestPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
@@ -32,6 +34,8 @@ function App() {
         <Route path="/modules/:moduleId" element={<ModulePage />} />
         <Route path="/modules/:moduleId/exam" element={<ModuleExamPage />} />
         <Route path="/modules/:moduleId/:lessonId" element={<LessonPage />} />
+        <Route path="/exams" element={<ExamHomePage />} />
+        <Route path="/exams/:examId" element={<ExamTestPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
