@@ -410,6 +410,14 @@
   margin-top: 16px;
 }
 
+.exam-verdict--wrong {
+  color: #b3261e;
+}
+
+.exam-lesson-example {
+  font-style: italic;
+}
+
 /* ---------- Поля ввода ---------- */
 
 .exam-input {

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, FileText, RefreshCw, Sparkles, X } from 'lucide-react'
-import { gradeEssay, gradeLiteracy, generateExamCourse } from '../teacher/ai'
+import { gradeEssay, gradeLiteracy, generateLesson } from '../teacher/ai'
 import { examMaxPoints, getExamById } from '../exams'
+import { buildGapMap, buildRetakePlan } from '../exams/gaps'
 import {
   countWords,
   essayChoice,
@@ -51,8 +52,12 @@ function ExamTestPage() {
   })
   const [result, setResult] = useState(null)
   const [course, setCourse] = useState(null)
+  const [retakeExam, setRetakeExam] = useState(null)
+  const [activeSkill, setActiveSkill] = useState('')
+  const [lessonLoading, setLessonLoading] = useState('')
+  const [lessonError, setLessonError] = useState('')
+  const [lessonAnswers, setLessonAnswers] = useState({})
   const [checking, setChecking] = useState(false)
-  const [courseLoading, setCourseLoading] = useState(false)
   const [error, setError] = useState('')
   const [studentName, setStudentName] = useState(
     () => localStorage.getItem(STUDENT_STORAGE_KEY) || '',
@@ -61,6 +66,8 @@ function ExamTestPage() {
 
   const studentKey = getStudentKey(studentName)
   const savedAnswers = Object.keys(answers).length > 0
+  // Повторная работа по слабым умениям: набор заданий из варианта.
+  const activeExam = retakeExam || exam
 
   if (!exam) {
     return <Navigate to="/exams" replace />
@@ -101,8 +108,8 @@ function ExamTestPage() {
   async function submit() {
     if (!exam) return
 
-    for (let index = 0; index < exam.tasks.length; index += 1) {
-      const task = exam.tasks[index]
+    for (let index = 0; index < activeExam.tasks.length; index += 1) {
+      const task = activeExam.tasks[index]
       const message = validateAnswer(task, answers[task.id])
 
       if (message) {
@@ -123,7 +130,7 @@ function ExamTestPage() {
       const localResults = []
       const aiIndexes = []
 
-      exam.tasks.forEach((task, index) => {
+      activeExam.tasks.forEach((task, index) => {
         if (needsAiCheck(task)) {
           aiIndexes.push(index)
           return
@@ -252,7 +259,7 @@ function ExamTestPage() {
       const totalEarned =
         results.reduce((sum, item) => sum + (Number(item.earned) || 0), 0) +
         literacyEarned
-      const maxTotal = exam.maxPrimary || examMaxPoints(exam)
+      const maxTotal = activeExam.maxPrimary || examMaxPoints(activeExam)
 
       setResult({
         results,
@@ -260,7 +267,8 @@ function ExamTestPage() {
         maxPoints: maxTotal,
         criteriaScores,
         literacy: literacyBlock,
-        mark: scaleMark(exam.scale, totalEarned),
+        mark: retakeExam ? '' : scaleMark(exam.scale, totalEarned),
+        retake: Boolean(retakeExam),
       })
       setPhase('results')
       persist()
@@ -277,7 +285,7 @@ function ExamTestPage() {
   // (если суммарно не менее minWords слов). ЕГЭ: критерии К7–К10 сочинения.
   function buildLiteracy(errors, works) {
     const counts = countByCategory(errors)
-    const essayTasks = exam.tasks.filter((task) => needsAiCheck(task))
+    const essayTasks = activeExam.tasks.filter((task) => needsAiCheck(task))
     const CATEGORY_BY_CODE = {
       'К7': 'орфографическая',
       'К8': 'пунктуационная',
@@ -337,57 +345,86 @@ function ExamTestPage() {
   }
 
 
-  async function runCourse() {
+  function runCourse() {
     if (!exam || !result) return
 
-    setCourseLoading(true)
-    setError('')
+    // Карта пробелов строится локально по результатам проверки: ИИ нужен
+    // только для уроков, и то по одному умению в момент открытия.
+    const gaps = buildGapMap(
+      exam,
+      result.results,
+      result.literacy,
+      result.literacy?.applied !== false,
+    )
+
+    setCourse({ gaps, lessons: {} })
+    setActiveSkill('')
+    setCompletedLessons([])
+    setLessonError('')
+    setPhase('course')
+  }
+
+  // Урок по одному умению генерируется в момент открытия.
+  async function openLesson(skillId) {
+    if (course?.lessons[skillId]) {
+      setActiveSkill(skillId)
+      return
+    }
+
+    const gap = course?.gaps.find((item) => item.skillId === skillId)
+    if (!gap) return
+
+    setLessonLoading(skillId)
+    setLessonError('')
 
     try {
-      const errors = result.results
-        .filter((item) => !item.ok)
-        .map((item) => {
-          const task = exam.tasks[item.taskIndex] || {}
-
-          return {
-            taskIndex: item.taskIndex,
-            taskText: task.text || task.intro || task.title || '',
-            ok: item.ok,
-            earned: item.earned,
-            maxPoints: item.maxPoints,
-            feedback: item.feedback,
-          }
-        })
-
-      const response = await generateExamCourse({
+      const payload = await generateLesson({
         subject: exam.subjectTitle,
-        errors,
+        grade: exam.grade,
+        skillTitle: gap.title,
+        skillDescription: gap.hint,
       })
 
-      setCourse(response)
-      setCompletedLessons([])
-      setPhase('course')
+      setCourse((prev) => ({
+        ...prev,
+        lessons: { ...prev.lessons, [skillId]: payload },
+      }))
+      setActiveSkill(skillId)
     } catch (err) {
-      setError(err.message || 'Не удалось сгенерировать курс. Попробуйте ещё раз.')
+      setLessonError(err.message || 'Не удалось сгенерировать урок. Попробуйте ещё раз.')
     } finally {
-      setCourseLoading(false)
+      setLessonLoading('')
     }
   }
 
-  function completeLesson(lessonId) {
+  // Мгновенная проверка практики урока по ключу — без ИИ.
+  function checkLessonAnswer(item, value) {
+    return gradeTask(item, value)
+  }
+
+  function completeLesson(skillId) {
     setCompletedLessons((prev) =>
-      prev.includes(lessonId) ? prev : [...prev, lessonId],
+      prev.includes(skillId) ? prev : [...prev, skillId],
     )
   }
 
-  function finishCourse() {
+  // Повторная работа: задания только по слабым умениям, порядок по seed.
+  function startRetake() {
+    const tasks = buildRetakePlan(exam, course?.gaps || [], Date.now() % 1000000)
+
+    if (tasks.length === 0) {
+      setLessonError('Повторная работа не собрана: нет объективных заданий по слабым умениям.')
+      return
+    }
+
+    setRetakeExam({ ...exam, tasks })
     setAnswers({})
-    setCompletedLessons([])
-    setCourse(null)
+    setResult(null)
+    setError('')
     setPhase('taking')
   }
 
-  const answeredCount = exam.tasks.filter((task) =>
+  const answeredCount = activeExam.tasks.filter((task) =>
     isAnswered(task, answers[task.id]),
   ).length
 
@@ -409,12 +446,12 @@ function ExamTestPage() {
             К правилам пробника
           </button>
           <span className="exam-progress">
-            Отвечено: {answeredCount} из {exam.tasks.length}
+            Отвечено: {answeredCount} из {activeExam.tasks.length}
           </span>
         </div>
 
-        {exam.tasks.map((task, taskIndex) => {
-          const passage = task.textId ? exam.texts?.[task.textId] : null
+        {activeExam.tasks.map((task, taskIndex) => {
+          const passage = task.textId ? activeExam.texts?.[task.textId] : null
           const previousTask = exam.tasks[taskIndex - 1]
           const showPassage = Boolean(passage) && previousTask?.textId !== task.textId
 
@@ -710,7 +747,9 @@ function ExamTestPage() {
           Все пробники
         </Link>
 
-        <h1 className="page-title">Результаты проверки</h1>
+        <h1 className="page-title">
+          {result.retake ? 'Результаты повторной работы' : 'Результаты проверки'}
+        </h1>
 
         <div className="exam-score">
           <div>
@@ -725,7 +764,7 @@ function ExamTestPage() {
         </div>
 
         {result.results.map((item) => {
-          const task = exam.tasks[item.taskIndex]
+          const task = activeExam.tasks[item.taskIndex]
 
           if (!task) return null
 
@@ -839,16 +878,24 @@ function ExamTestPage() {
         )}
 
         <div className="exam-actions">
-
           <button
             type="button"
-            className="btn btn--ghost"
-            onClick={runCourse}
-            disabled={courseLoading}
+            className="btn btn--primary"
+            onClick={() => {
+              setAnswers({})
+              setRetakeExam(null)
+              setPhase('taking')
+            }}
           >
-            <Sparkles size={16} aria-hidden="true" />
-            {courseLoading ? 'Генерирую курс…' : 'Сгенерировать курс по ошибкам'}
+            {result.retake ? 'Пройти пробник целиком' : 'Пройти пробник ещё раз'}
           </button>
+
+          {!result.retake && (
+            <button type="button" className="btn btn--ghost" onClick={runCourse}>
+              <Sparkles size={16} aria-hidden="true" />
+              Составить курс по слабым умениям
+            </button>
+          )}
 
           <Link to="/exams" className="btn btn--ghost">
             К списку пробников
@@ -860,12 +907,14 @@ function ExamTestPage() {
     )
   }
 
-  /* ---------------- Курс по ошибкам ---------------- */
+  /* ---------------- Курс по слабым умениям ---------------- */
 
   if (phase === 'course') {
-    const allDone = course.lessons.every((lesson) =>
-      completedLessons.includes(lesson.id),
-    )
+    const gaps = course?.gaps || []
+    const lessons = course?.lessons || {}
+    const allDone = gaps.every((gap) => completedLessons.includes(gap.skillId))
+    const activeGap = gaps.find((gap) => gap.skillId === activeSkill)
+    const activeLesson = lessons[activeSkill]?.lesson
 
     return (
       <section className="exam-page">
@@ -880,51 +929,177 @@ function ExamTestPage() {
           </button>
         </div>
 
-        <h1 className="page-title">Индивидуальный курс</h1>
+        <h1 className="page-title">Курс по слабым умениям</h1>
 
         <p className="exam-lead">
-          ИИ составил учебный курс по ошибкам предыдущей проверки. Разбирай
-          уроки по порядку — после прохождения всех из них вернись к пробнику.
+          Карта пробелов собрана по результатам проверки. Открывай умения
+          по порядку — урок сгенерируется при открытии, практика проверяется
+          сразу по ключу.
         </p>
 
-        {course.lessons.map((lesson) => (
-          <article className="exam-lesson" key={lesson.id}>
-            <h2 className="exam-lesson-title">{lesson.title}</h2>
-            <p className="exam-lesson-goal">Цель: {lesson.goal}</p>
-            <p className="exam-lesson-content">{lesson.content}</p>
+        {gaps.length === 0 && (
+          <p className="exam-note">
+            Слабых умений не найдено: все задания выполнены на максимум.
+          </p>
+        )}
 
-            {lesson.tasks.length > 0 && (
-              <ul className="exam-lesson-tasks">
-                {lesson.tasks.map((task, taskIndex) => (
-                  <li key={taskIndex}>{task}</li>
-                ))}
-              </ul>
-            )}
+        {gaps.map((gap, gapIndex) => {
+          const done = completedLessons.includes(gap.skillId)
+          const isBussy = lessonLoading === gap.skillId
 
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => completeLesson(lesson.id)}
-            >
-              {completedLessons.includes(lesson.id)
-                ? 'Урок пройден'
-                : 'Я прошёл этот урок'}
-            </button>
-          </article>
-        ))}
+          return (
+            <article className="exam-lesson" key={gap.skillId}>
+              <h2 className="exam-lesson-title">
+                {gapIndex + 1}. {gap.title} {done && '· пройдено'}
+              </h2>
+              <p className="exam-lesson-goal">
+                Потеряно {gap.lost}{' '}
+                {gap.lost === 1 ? 'балл' : 'баллов'}
+                {gap.tasks.length > 0 && ` · задания ${gap.tasks.join(', ')}`}
+              </p>
 
-        {courseLoading && (
+              {lessons[gap.skillId] && (
+                <>
+                  <p className="exam-lesson-goal">
+                    Цель: {lessons[gap.skillId].lesson.goal}
+                  </p>
+                  <p className="exam-lesson-content">{lessons[gap.skillId].lesson.content}</p>
+                  {lessons[gap.skillId].lesson.example && (
+                    <p className="exam-lesson-content exam-lesson-example">
+                      Пример: {lessons[gap.skillId].lesson.example}
+                    </p>
+                  )}
+
+                  <ul className="exam-lesson-tasks">
+                    {lessons[gap.skillId].items.map((item, itemIndex) => {
+                      const value = lessonAnswers[gap.skillId]?.[itemIndex]
+                      const verdict = value !== undefined && value !== ''
+                        ? checkLessonAnswer(item, value)
+                        : null
+
+                      return (
+                        <li key={itemIndex}>
+                          <span>{item.text}</span>
+
+                          {item.kind === 'choice' ? (
+                            <div className="quiz-options">
+                              {item.options.map((option, optionIndex) => (
+                                <button
+                                  key={optionIndex}
+                                  type="button"
+                                  className={`quiz-option${
+                                    value === optionIndex ? ' selected' : ''
+                                  }`}
+                                  onClick={() =>
+                                    setLessonAnswers((prev) => ({
+                                      ...prev,
+                                      [gap.skillId]: {
+                                        ...prev[gap.skillId],
+                                        [itemIndex]: optionIndex,
+                                      },
+                                    }))
+                                  }
+                                >
+                                  <span className="quiz-letter">
+                                    {String.fromCharCode(1040 + optionIndex)}
+                                  </span>
+                                  {option}
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <input
+                              className="exam-input"
+                              type="text"
+                              value={String(value ?? '')}
+                              placeholder="Запишите ответ"
+                              onChange={(event) =>
+                                setLessonAnswers((prev) => ({
+                                  ...prev,
+                                  [gap.skillId]: {
+                                    ...prev[gap.skillId],
+                                    [itemIndex]: event.target.value,
+                                  },
+                                }))
+                              }
+                            />
+                          )}
+
+                          {verdict && (
+                            <p
+                              className={`exam-verdict${
+                                verdict.ok ? '' : ' exam-verdict--wrong'
+                              }`}
+                            >
+                              {verdict.ok ? 'Верно. ' : 'Неверно. '}
+                              {verdict.correctAnswer && (
+                                <>Эталон: {verdict.correctAnswer}. </>
+                              )}
+                              {item.explanation}
+                            </p>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    onClick={() => completeLesson(gap.skillId)}
+                  >
+                    {done ? 'Урок пройден' : 'Я разобрался в этом умении'}
+                  </button>
+                </>
+              )}
+
+              {!lessons[gap.skillId] && (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => openLesson(gap.skillId)}
+                  disabled={isBussy}
+                >
+                  {isBussy ? (
+                    <>
+                      <RefreshCw size={16} aria-hidden="true" className="spin" />
+                      Генерирую урок…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={16} aria-hidden="true" />
+                      Открыть урок
+                    </>
+                  )}
+                </button>
+              )}
+            </article>
+          )
+        })}
+
+        {lessonError && <p className="exam-error">{lessonError}</p>}
+
+        {activeGap && !activeLesson && lessonLoading && (
           <div className="exam-loading">
             <RefreshCw size={28} aria-hidden="true" className="spin" />
-            <p>Генерирую курс по ошибкам…</p>
+            <p>Генерирую урок по умению «{activeGap.title}»…</p>
           </div>
         )}
 
-        {phase === 'course' && !courseLoading && allDone && (
+        {gaps.length > 0 && (
           <div className="exam-actions">
-            <button type="button" className="btn btn--primary" onClick={finishCourse}>
-              Вернуться к пробнику
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={startRetake}
+              disabled={!allDone}
+            >
+              Решить новый вариант по слабым умениям
             </button>
+            <span className="exam-hint">
+              Доступно после прохождения всех уроков ({completedLessons.length} из{' '}
+              {gaps.length}).
+            </span>
           </div>
         )}
       </section>
