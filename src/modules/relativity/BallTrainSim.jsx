@@ -137,7 +137,10 @@ function BallTrainSim() {
   }
 
   function drawFrame() {
-    const ctx = canvasRef.current.getContext('2d')
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
     const palette = simPalette()
 
     ctx.fillStyle = palette.bg
@@ -156,23 +159,57 @@ function BallTrainSim() {
     drawStickman(ctx, 130, 138, palette)
 
     drawLabel(ctx, 'человек на платформе', 130, 94, palette)
+    // Подпись у поезда: сразу видно, что движется и с какой скоростью.
+    // Стоит над вагоном, чтобы не пересекаться с подписью мяча.
+    drawLabel(
+      ctx,
+      `поезд: ${trainSpeed} м/с →`,
+      Math.max(80, frontX.current - LOCO_W - GAP - WAGON_W / 2),
+      RAIL_Y - LOCO_H - 20,
+      palette,
+    )
 
     if (ballActive.current) {
-      ctx.beginPath()
-      ctx.arc(ballX.current, RAIL_Y - 56, 7, 0, Math.PI * 2)
-      ctx.fillStyle = palette.accentStrong
-      ctx.shadowColor = palette.accentStrong
-      ctx.shadowBlur = 14
-      ctx.fill()
-      ctx.shadowBlur = 0
+      drawBall(ctx, ballX.current, RAIL_Y - 56, palette)
       drawLabel(
         ctx,
         `мяч: ${trainSpeed + ballSpeed} м/с`,
-        Math.min(ballX.current, VIEW_W - 60),
-        RAIL_Y - 74,
+        Math.min(ballX.current, VIEW_W - 70),
+        RAIL_Y - 76,
         palette,
       )
+    } else {
+      // До броска мяч лежит у пассажира в вагоне — видно, откуда полетит.
+      drawBall(ctx, frontX.current - 58, RAIL_Y - LOCO_H + 22, palette)
     }
+  }
+
+  // Мяч: сфера с бликом и следом, чтобы читался как движущийся предмет.
+  function drawBall(ctx, x, y, palette) {
+    // Затухающий след позади мяча.
+    if (ballActive.current) {
+      ctx.fillStyle = palette.accentStrong
+      for (const [offset, alpha] of [[-16, 0.35], [-26, 0.2], [-36, 0.1]]) {
+        ctx.globalAlpha = alpha
+        ctx.beginPath()
+        ctx.arc(x + offset, y, 5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+    }
+
+    ctx.beginPath()
+    ctx.arc(x, y, 9, 0, Math.PI * 2)
+    ctx.fillStyle = palette.accentStrong
+    ctx.shadowColor = palette.accentStrong
+    ctx.shadowBlur = 10
+    ctx.fill()
+    ctx.shadowBlur = 0
+    // Блик сверху-слева: объёмная сфера, а не плоская точка.
+    ctx.beginPath()
+    ctx.arc(x - 3, y - 3, 3.2, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
+    ctx.fill()
   }
 
   useAnimationFrame((dt) => {

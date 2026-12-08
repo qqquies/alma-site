@@ -75,7 +75,10 @@ function LightClockSim() {
   }
 
   function drawFrame(movY) {
-    const ctx = canvasRef.current.getContext('2d')
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
     const palette = simPalette()
 
     ctx.fillStyle = palette.bg
@@ -102,8 +105,8 @@ function LightClockSim() {
     ctx.fillStyle = palette.dim
     ctx.font = '13px "Segoe UI", sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText('Покоятся', REST_X, VIEW_H - 12)
-    ctx.fillText('Движется →', movX.current, VIEW_H - 12)
+    ctx.fillText('часы A — покоятся', REST_X, VIEW_H - 12)
+    ctx.fillText('часы Б — движется →', movX.current, VIEW_H - 12)
   }
 
   useAnimationFrame((dt) => {

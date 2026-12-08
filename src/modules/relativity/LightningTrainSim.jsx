@@ -24,6 +24,7 @@ function LightningTrainSim() {
 
   const timeRef = useRef(0)
   const flagsRef = useRef({ passRight: false, passLeft: false, platBoth: false })
+  const pulsesRef = useRef([])
   const vFracRef = useRef(vFrac)
 
   useEffect(() => {
@@ -66,6 +67,7 @@ function LightningTrainSim() {
   function handleStart() {
     timeRef.current = 0
     flagsRef.current = { passRight: false, passLeft: false, platBoth: false }
+    pulsesRef.current = []
     setEvents([])
     setPhase('running')
   }
@@ -157,7 +159,10 @@ function LightningTrainSim() {
   }
 
   function drawFrame(t) {
-    const ctx = canvasRef.current.getContext('2d')
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
     const palette = simPalette()
     const v = vFracRef.current * LIGHT_SPEED
 
@@ -236,6 +241,27 @@ function LightningTrainSim() {
     ctx.fillText('человек на платформе', CENTER_X, 192)
     // Подпись над кабиной локомотива, а не под платформой.
     ctx.fillText('пассажир', trainCenter + LOCO_W / 2 - 36, RAIL_Y - LOCO_H - 10)
+    // Подписи вспышек: видно, откуда стартовал свет.
+    ctx.fillText('молния', LEFT_X, RAIL_Y - 108)
+    ctx.fillText('молния', RIGHT_X, RAIL_Y - 108)
+
+    // Световые кольца в момент, когда вспышка доходит до человека.
+    // Кольца из прошлых запусков не рисуем: после сброса времени их
+    // «возраст» становится отрицательным.
+    pulsesRef.current = pulsesRef.current.filter(
+      (pulse) => t >= pulse.t && t - pulse.t < 0.7,
+    )
+    for (const pulse of pulsesRef.current) {
+      const progress = (t - pulse.t) / 0.7
+      ctx.beginPath()
+      ctx.arc(pulse.x, pulse.y, 8 + progress * 26, 0, Math.PI * 2)
+      ctx.strokeStyle = palette.accentStrong
+      ctx.globalAlpha = 1 - progress
+      ctx.lineWidth = 2.5
+      ctx.stroke()
+      ctx.globalAlpha = 1
+    }
+    ctx.lineWidth = 1
   }
 
   useAnimationFrame(
@@ -254,6 +280,11 @@ function LightningTrainSim() {
 
       if (!flags.passRight && distRight <= radius(t)) {
         flags.passRight = true
+        pulsesRef.current.push({
+          t,
+          x: passengerX,
+          y: RAIL_Y - LOCO_H - 14,
+        })
         newEvents.push({
           id: 'pass-right',
           label: `Правая вспышка достигла пассажира (${fmtTime(t)} с)`,
@@ -261,6 +292,7 @@ function LightningTrainSim() {
       }
       if (!flags.platBoth && radius(t) >= STRIKE_DIST) {
         flags.platBoth = true
+        pulsesRef.current.push({ t, x: CENTER_X, y: 208 })
         newEvents.push({
           id: 'plat-both',
           label: `Обе вспышки достигли человека на платформе одновременно (${fmtTime(t)} с)`,
@@ -268,6 +300,11 @@ function LightningTrainSim() {
       }
       if (!flags.passLeft && distLeft <= radius(t)) {
         flags.passLeft = true
+        pulsesRef.current.push({
+          t,
+          x: passengerX,
+          y: RAIL_Y - LOCO_H - 14,
+        })
         newEvents.push({
           id: 'pass-left',
           label: `Левая вспышка достигла пассажира (${fmtTime(t)} с)`,
