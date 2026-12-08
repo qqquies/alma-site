@@ -1,7 +1,23 @@
 import './Illustrations.css'
 
-// Минималистичные линейные иллюстрации. Никаких градиентов:
-// только тонкие линии, бумага и зелёный акцент Alma.
+// Фирменные иллюстрации Alma. Рисованы вручную послойно: мягкие тени,
+// стопка страниц, свечение света и звёздочки-блики вместо случайных
+// чёрточек. Тема подхватывается CSS-переменными (art-surface, art-ink).
+
+// Четырёхлучевая звезда-блик: не «плюсик», а плавные лучи.
+function Spark({ x, y, r = 9, opacity = 1 }) {
+  const d = `M0 ${-r} C ${r * 0.12} ${-r * 0.2} ${r * 0.2} ${-r * 0.12} ${r} 0 C ${r * 0.2} ${r * 0.12} ${r * 0.12} ${r * 0.2} 0 ${r} C ${-r * 0.12} ${r * 0.2} ${-r * 0.2} ${r * 0.12} ${-r} 0 C ${-r * 0.2} ${-r * 0.12} ${-r * 0.12} ${-r * 0.2} 0 ${-r} Z`
+
+  return (
+    <path
+      d={d}
+      transform={`translate(${x} ${y})`}
+      className="art-accent-fill"
+      opacity={opacity}
+      aria-hidden="true"
+    />
+  )
+}
 
 export function HeroArt() {
   return (
@@ -11,7 +27,26 @@ export function HeroArt() {
       aria-hidden="true"
       focusable="false"
     >
-      {/* Орбита вокруг книги — намёк на любопытство и движение мысли */}
+      <defs>
+        {/* Мягкое пятно света за композицией */}
+        <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.16" />
+          <stop offset="70%" stopColor="var(--color-accent)" stopOpacity="0.04" />
+          <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
+        </radialGradient>
+        {/* Тень приподнятых карточек */}
+        <filter id="hero-shadow" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="7" stdDeviation="9" floodOpacity="0.16" />
+        </filter>
+        {/* Лёгкий свет фокусного луча */}
+        <filter id="hero-glow-blur" x="-120%" y="-120%" width="340%" height="340%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+      </defs>
+
+      <circle cx="260" cy="232" r="228" fill="url(#hero-glow)" />
+
+      {/* Орбита мысли */}
       <ellipse
         cx="260"
         cy="238"
@@ -19,89 +54,182 @@ export function HeroArt() {
         ry="132"
         fill="none"
         stroke="var(--color-accent)"
-        strokeOpacity="0.4"
+        strokeOpacity="0.35"
         strokeWidth="1.4"
         strokeDasharray="2 9"
         transform="rotate(-11 260 238)"
       />
       <circle cx="72" cy="288" r="4.5" className="art-accent-fill" />
       <circle cx="456" cy="166" r="3" className="art-accent-fill" opacity="0.7" />
+      <Spark x="60" y="150" r="8" opacity="0.9" />
+      <Spark x="470" y="286" r="6.5" opacity="0.75" />
 
-      {/* Карточка с галочкой */}
-      <g transform="translate(330 74)">
-        <rect
-          width="140"
-          height="76"
-          rx="12"
-          className="art-surface art-ink"
-          strokeWidth="1.5"
-        />
-        <circle cx="26" cy="26" r="11" fill="var(--color-accent-soft)" />
-        <path
-          d="m21 26 3.6 3.6L32 22"
-          fill="none"
-          stroke="var(--color-accent-strong)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line x1="48" y1="22" x2="116" y2="22" className="art-dim" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="48" y1="32" x2="92" y2="32" className="art-dim" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="20" y1="52" x2="120" y2="52" className="art-dim" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="20" y1="61" x2="98" y2="61" className="art-dim" strokeWidth="1.2" strokeLinecap="round" />
-      </g>
+      {/* Тень под книгой */}
+      <ellipse cx="262" cy="398" rx="152" ry="12" fill="currentColor" opacity="0.1" />
 
-      {/* Небольшая записка слева */}
-      <g transform="translate(46 128)">
-        <rect
-          width="102"
-          height="70"
-          rx="10"
-          className="art-surface art-ink"
-          strokeWidth="1.4"
-        />
-        <rect width="5" height="70" rx="2.5" className="art-accent-fill" />
-        <line x1="22" y1="24" x2="84" y2="24" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="22" y1="36" x2="72" y2="36" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="22" y1="48" x2="80" y2="48" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
-      </g>
+      {/* Нижняя стопка страниц */}
+      <path
+        d="M103 274c45-22 100-20 157 4v98c-57-24-112-26-157-4v-98Z"
+        fill="var(--color-surface)"
+        stroke="currentColor"
+        strokeOpacity="0.18"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+        transform="translate(-6 12)"
+      />
+      <path
+        d="M263 278c57-24 114-26 157-4v98c-43-22-100-20-157 4v-98Z"
+        fill="var(--color-surface)"
+        stroke="currentColor"
+        strokeOpacity="0.18"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+        transform="translate(6 12)"
+      />
 
       {/* Раскрытая книга */}
       <path
         d="M105 262c45-22 100-20 155 4v92c-55-24-110-24-155 0v-96Z"
-        className="art-surface art-ink"
-        strokeWidth="1.7"
+        fill="var(--color-surface)"
+        stroke="currentColor"
+        strokeWidth="1.8"
         strokeLinejoin="round"
       />
       <path
         d="M260 266c55-24 110-26 155-4v96c-45-24-100-24-155 0v-92Z"
-        className="art-surface art-ink"
-        strokeWidth="1.7"
+        fill="var(--color-surface)"
+        stroke="currentColor"
+        strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <line x1="260" y1="266" x2="260" y2="358" className="art-ink" strokeWidth="1.7" />
+      <line x1="260" y1="266" x2="260" y2="358" className="art-ink" strokeWidth="1.8" />
 
-      <g className="art-dim" strokeWidth="1.4" strokeLinecap="round">
-        <line x1="128" y1="288" x2="214" y2="300" />
-        <line x1="128" y1="306" x2="198" y2="318" />
-        <line x1="128" y1="324" x2="206" y2="336" />
-        <line x1="306" y1="300" x2="392" y2="288" />
-        <line x1="322" y1="318" x2="392" y2="306" />
-        <line x1="314" y1="336" x2="392" y2="324" />
+      {/* Лента-закладка с V-вырезом */}
+      <path
+        d="M226 265h20v20l-10-6.5-10 6.5v-20Z"
+        fill="var(--color-accent)"
+        opacity="0.92"
+      />
+
+      {/* Строки текста с лёгкой кривизной страниц */}
+      <g fill="none" strokeWidth="1.5" strokeLinecap="round" className="art-dim">
+        <path d="M132 292c40-14 88-14 120 2" />
+        <path d="M130 312c38-14 86-14 122 2" />
+        <path d="M132 332c36-13 80-13 118 2" />
+        <path d="M290 294c34-12 82-12 118 2" />
+        <path d="M296 314c34-12 80-12 116 2" />
+        <path d="M292 334c30-11 74-11 114 2" />
       </g>
+      {/* Зелёная строка-выделение на правой странице */}
+      <path
+        d="M294 352c32-11 76-11 112 2"
+        fill="none"
+        stroke="var(--color-accent)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
 
-      {/* Линейка под книгой */}
+      {/* Подсвеченные тики линейки под книгой */}
       <g className="art-dim" strokeWidth="1.2" strokeLinecap="round">
-        <line x1="84" y1="402" x2="436" y2="402" />
-        <line x1="120" y1="396" x2="120" y2="408" />
-        <line x1="196" y1="398" x2="196" y2="406" />
-        <line x1="260" y1="394" x2="260" y2="410" />
-        <line x1="324" y1="398" x2="324" y2="406" />
-        <line x1="400" y1="396" x2="400" y2="408" />
+        <line x1="84" y1="414" x2="436" y2="414" />
+        <line x1="120" y1="408" x2="120" y2="420" />
+        <line x1="196" y1="410" x2="196" y2="418" />
+        <line x1="260" y1="406" x2="260" y2="422" />
+        <line x1="324" y1="410" x2="324" y2="418" />
+        <line x1="400" y1="408" x2="400" y2="420" />
       </g>
 
-      {/* Искры убраны: случайные плюсики выглядели как артефакты */}
-      <circle cx="310" cy="406" r="3" className="art-accent-fill" opacity="0.55" />
+      {/* Экран со световыми часами — фирменная модель модуля СТО */}
+      <g filter="url(#hero-shadow)" transform="translate(96 46)">
+        <rect
+          width="188"
+          height="116"
+          rx="14"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.35"
+          strokeWidth="1.6"
+        />
+        {/* Зеркала часов */}
+        <rect x="34" y="26" width="112" height="5" rx="2.5" fill="var(--color-accent)" opacity="0.9" />
+        <rect x="34" y="84" width="112" height="5" rx="2.5" fill="var(--color-accent)" opacity="0.55" />
+        {/* Луч света */}
+        <line
+          x1="90"
+          y1="34"
+          x2="90"
+          y2="82"
+          stroke="var(--color-accent)"
+          strokeWidth="2"
+          strokeDasharray="4 6"
+          opacity="0.55"
+        />
+        <circle cx="90" cy="58" r="5.5" fill="var(--color-accent)" filter="url(#hero-glow-blur)" opacity="0.8" />
+        <circle cx="90" cy="58" r="4" fill="var(--color-accent-strong)" />
+        {/* Такты на экране */}
+        <g strokeWidth="1.5" strokeLinecap="round" className="art-dim">
+          <line x1="34" y1="58" x2="52" y2="58" />
+          <line x1="128" y1="58" x2="146" y2="58" />
+        </g>
+        <text
+          x="94"
+          y="106"
+          textAnchor="middle"
+          fontSize="11"
+          fontFamily="inherit"
+          fill="currentColor"
+          opacity="0.55"
+        >
+          световые часы
+        </text>
+      </g>
+
+      {/* Карточка с проверкой */}
+      <g filter="url(#hero-shadow)" transform="translate(330 74)">
+        <rect
+          width="140"
+          height="76"
+          rx="12"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.35"
+          strokeWidth="1.5"
+        />
+        <circle cx="28" cy="27" r="12" fill="var(--color-accent-soft)" />
+        <path
+          d="m22.5 27 3.8 3.8L34 23"
+          fill="none"
+          stroke="var(--color-accent-strong)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1="48" y1="22" x2="118" y2="22" className="art-dim" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="48" y1="33" x2="94" y2="33" className="art-dim" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="20" y1="54" x2="120" y2="54" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="20" y1="63" x2="98" y2="63" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+
+      {/* Мини-карточка с вариантами ответа */}
+      <g filter="url(#hero-shadow)" transform="translate(40 178)">
+        <rect
+          width="104"
+          height="74"
+          rx="11"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          strokeOpacity="0.35"
+          strokeWidth="1.4"
+        />
+        <rect width="5" height="74" rx="2.5" fill="var(--color-accent)" />
+        <circle cx="26" cy="26" r="6" fill="none" stroke="var(--color-accent-strong)" strokeWidth="2" />
+        <line x1="40" y1="26" x2="86" y2="26" className="art-dim" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="26" cy="48" r="6" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+        <line x1="40" y1="48" x2="76" y2="48" className="art-dim" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+
+      <circle cx="310" cy="410" r="3" className="art-accent-fill" opacity="0.55" />
       <circle cx="420" cy="304" r="3.5" className="art-accent-fill" opacity="0.8" />
       <circle cx="94" cy="80" r="3" className="art-accent-fill" opacity="0.6" />
     </svg>
@@ -116,43 +244,96 @@ export function StudentArt() {
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="112" cy="94" r="72" fill="var(--color-accent-soft)" />
+      <defs>
+        <filter id="st-shadow" x="-30%" y="-30%" width="160%" height="170%">
+          <feDropShadow dx="0" dy="5" stdDeviation="6" floodOpacity="0.15" />
+        </filter>
+      </defs>
 
-      <g transform="rotate(-4 108 94)">
+      <circle cx="112" cy="94" r="72" fill="var(--color-accent-soft)" />
+      <ellipse cx="112" cy="158" rx="66" ry="9" fill="currentColor" opacity="0.08" />
+
+      {/* Блокнот на спирали */}
+      <g filter="url(#st-shadow)" transform="rotate(-4 108 94)">
         <rect
           x="48"
           y="26"
           width="120"
           height="134"
           rx="10"
-          className="art-surface art-ink"
-          strokeWidth="1.6"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          strokeWidth="1.7"
         />
-        <line x1="66" y1="52" x2="150" y2="52" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="66" y1="70" x2="132" y2="70" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="66" y1="88" x2="144" y2="88" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="66" y1="106" x2="124" y2="106" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-
-        <g className="art-accent-stroke" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m66 126 4 4 8-9" />
-          <path d="m66 142 4 4 8-9" />
+        {/* Спираль */}
+        <g fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M60 30c-5 1-5 5 0 6" />
+          <path d="M60 46c-5 1-5 5 0 6" />
+          <path d="M60 62c-5 1-5 5 0 6" />
+          <path d="M60 78c-5 1-5 5 0 6" />
+          <path d="M60 94c-5 1-5 5 0 6" />
+          <path d="M60 110c-5 1-5 5 0 6" />
+          <path d="M60 126c-5 1-5 5 0 6" />
+          <path d="M60 142c-5 1-5 5 0 6" />
         </g>
-        <line x1="86" y1="130" x2="140" y2="130" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="86" y1="146" x2="126" y2="146" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
+        {/* Отступ текста */}
+        <line x1="80" y1="44" x2="150" y2="44" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="80" y1="60" x2="136" y2="60" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="80" y1="76" x2="146" y2="76" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="80" y1="92" x2="126" y2="92" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        {/* Разобранные пункты с галочками */}
+        <path
+          d="m82 112 3.4 3.4L93 108"
+          fill="none"
+          stroke="var(--color-accent-strong)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1="102" y1="113" x2="142" y2="113" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <path
+          d="m82 130 3.4 3.4L93 126"
+          fill="none"
+          stroke="var(--color-accent-strong)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1="102" y1="131" x2="132" y2="131" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        {/* Загиб угла */}
+        <path
+          d="M158 150c6-2 9-6 10-12l-10 2Z"
+          fill="var(--color-accent-soft)"
+          stroke="currentColor"
+          strokeOpacity="0.3"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Карандаш */}
+      <g filter="url(#st-shadow)" transform="rotate(-24 148 148)">
+        <rect x="112" y="142" width="52" height="9" rx="3" fill="var(--color-surface)" stroke="currentColor" strokeWidth="1.4" />
+        <rect x="112" y="142" width="52" height="3" rx="1.5" fill="var(--color-accent)" opacity="0.35" />
+        <path d="M164 142l12 4.5-12 4.5v-9Z" fill="var(--color-accent-soft)" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M172 144.2l4 2.3-4 2.3v-4.6Z" fill="currentColor" opacity="0.7" />
+        <rect x="106" y="142" width="6" height="9" rx="2" fill="var(--color-accent)" opacity="0.8" />
       </g>
 
       {/* Кольцо прогресса */}
-      <circle cx="167" cy="49" r="21" fill="var(--color-surface)" stroke="var(--color-border-strong)" strokeWidth="1.4" />
-      <path
-        d="M167 28a21 21 0 0 1 14.8 35.8"
-        fill="none"
-        stroke="var(--color-accent)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      <circle cx="167" cy="28" r="2.4" className="art-accent-fill" />
+      <g filter="url(#st-shadow)">
+        <circle cx="167" cy="49" r="21" fill="var(--color-surface)" stroke="var(--color-border-strong)" strokeWidth="1.4" />
+        <path
+          d="M167 28a21 21 0 0 1 14.8 35.8"
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <circle cx="167" cy="28" r="2.6" className="art-accent-fill" />
+      </g>
 
-      <circle cx="34" cy="49" r="3.5" className="art-accent-fill" opacity="0.8" />
+      <Spark x="34" y="49" r="7" opacity="0.85" />
     </svg>
   )
 }
@@ -165,7 +346,14 @@ export function TeacherArt() {
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        <filter id="tc-shadow" x="-30%" y="-30%" width="160%" height="170%">
+          <feDropShadow dx="0" dy="5" stdDeviation="6" floodOpacity="0.15" />
+        </filter>
+      </defs>
+
       <circle cx="110" cy="96" r="72" fill="var(--color-accent-soft)" />
+      <ellipse cx="110" cy="160" rx="66" ry="9" fill="currentColor" opacity="0.08" />
 
       {/* Задний лист */}
       <g transform="rotate(6 110 94)">
@@ -175,56 +363,69 @@ export function TeacherArt() {
           width="108"
           height="130"
           rx="9"
-          className="art-surface art-ink"
+          fill="var(--color-surface)"
+          stroke="currentColor"
           strokeWidth="1.4"
-          opacity="0.6"
+          opacity="0.55"
         />
       </g>
 
-      {/* Передний лист */}
-      <g transform="rotate(-3 108 94)">
-        <rect
-          x="46"
-          y="24"
-          width="112"
-          height="132"
-          rx="9"
-          className="art-surface art-ink"
-          strokeWidth="1.6"
+      {/* Передний лист с загнутым углом */}
+      <g filter="url(#tc-shadow)" transform="rotate(-3 108 94)">
+        <path
+          d="M46 33a9 9 0 0 1 9-9h87l16 17v115a9 9 0 0 1-9 9H55a9 9 0 0 1-9-9V33Z"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
         />
-        <line x1="64" y1="50" x2="140" y2="50" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="64" y1="66" x2="122" y2="66" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="64" y1="82" x2="134" y2="82" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="64" y1="98" x2="112" y2="98" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="64" y1="114" x2="128" y2="114" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
+        <path
+          d="M142 24l16 17h-12a4 4 0 0 1-4-4v-13Z"
+          fill="var(--color-accent-soft)"
+          stroke="currentColor"
+          strokeOpacity="0.4"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <line x1="64" y1="50" x2="140" y2="50" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="64" y1="66" x2="122" y2="66" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="64" y1="82" x2="134" y2="82" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="64" y1="98" x2="112" y2="98" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="64" y1="114" x2="128" y2="114" className="art-dim" strokeWidth="1.5" strokeLinecap="round" />
       </g>
 
-      {/* Мини-слайд */}
-      <g transform="translate(138 20)">
+      {/* Мини-слайд с диаграммой */}
+      <g filter="url(#tc-shadow)" transform="translate(138 20)">
         <rect
           width="58"
-          height="38"
-          rx="6"
-          className="art-surface art-ink"
+          height="42"
+          rx="7"
+          fill="var(--color-surface)"
+          stroke="currentColor"
           strokeWidth="1.4"
         />
-        <rect x="6" y="0" width="3" height="38" rx="1.5" className="art-accent-fill" />
-        <line x1="16" y1="13" x2="46" y2="13" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
-        <line x1="16" y1="22" x2="38" y2="22" className="art-dim" strokeWidth="1.4" strokeLinecap="round" />
+        <rect x="5" y="0" width="3.5" height="42" rx="1.75" fill="var(--color-accent)" />
+        <line x1="14" y1="34" x2="52" y2="34" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.3" strokeLinecap="round" />
+        <rect x="17" y="24" width="7" height="10" rx="1.5" fill="var(--color-accent)" opacity="0.45" />
+        <rect x="28" y="17" width="7" height="17" rx="1.5" fill="var(--color-accent)" opacity="0.7" />
+        <rect x="39" y="11" width="7" height="23" rx="1.5" fill="var(--color-accent)" />
       </g>
 
-      {/* Галочка готовности */}
-      <circle cx="154" cy="138" r="18" fill="var(--color-accent)" />
-      <path
-        d="m146 138 5.5 5.5L163 132"
-        fill="none"
-        stroke="var(--color-on-accent)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {/* Печать готовности: двойное кольцо */}
+      <g filter="url(#tc-shadow)">
+        <circle cx="154" cy="138" r="20" fill="none" stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="1.6" />
+        <circle cx="154" cy="138" r="15.5" fill="var(--color-accent)" />
+        <path
+          d="m146.5 138 5 5 10-11"
+          fill="none"
+          stroke="var(--color-on-accent)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
 
-      <circle cx="30" cy="121" r="3.5" className="art-accent-fill" opacity="0.8" />
+      <Spark x="30" y="121" r="7" opacity="0.85" />
     </svg>
   )
 }
