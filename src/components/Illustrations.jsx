@@ -65,79 +65,104 @@ export function HeroArt() {
       <Spark x="470" y="286" r="6.5" opacity="0.75" />
 
       {/* Тень под книгой */}
-      <ellipse cx="262" cy="398" rx="152" ry="12" fill="currentColor" opacity="0.1" />
+      <ellipse cx="262" cy="384" rx="150" ry="11" fill="currentColor" opacity="0.1" />
 
-      {/* Нижняя стопка страниц */}
-      <path
-        d="M103 274c45-22 100-20 157 4v98c-57-24-112-26-157-4v-98Z"
+      {/* Стопка страниц под книгой */}
+      <g
         fill="var(--color-surface)"
         stroke="currentColor"
         strokeOpacity="0.18"
-        strokeWidth="1.4"
+        strokeWidth="1.3"
         strokeLinejoin="round"
-        transform="translate(-6 12)"
-      />
-      <path
-        d="M263 278c57-24 114-26 157-4v98c-43-22-100-20-157 4v-98Z"
+        transform="translate(0 7)"
+      >
+        <path d="M110 258 258 272v90L110 348v-90Z" />
+        <path d="M262 272 410 258v90L262 362v-90Z" />
+      </g>
+      <g
         fill="var(--color-surface)"
         stroke="currentColor"
-        strokeOpacity="0.18"
+        strokeOpacity="0.24"
         strokeWidth="1.4"
         strokeLinejoin="round"
-        transform="translate(6 12)"
-      />
+        transform="translate(0 13)"
+      >
+        <path d="M110 258 258 272v90L110 348v-90Z" />
+        <path d="M262 272 410 258v90L262 362v-90Z" />
+      </g>
 
-      {/* Раскрытая книга */}
+      {/* Раскрытая книга: сгиб провисает в корешке, страницы к краям выше */}
       <path
-        d="M105 262c45-22 100-20 155 4v92c-55-24-110-24-155 0v-96Z"
+        d="M110 258 258 272v90L110 348v-90Z"
         fill="var(--color-surface)"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
       <path
-        d="M260 266c55-24 110-26 155-4v96c-45-24-100-24-155 0v-92Z"
+        d="M262 272 410 258v90L262 362v-90Z"
         fill="var(--color-surface)"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <line x1="260" y1="266" x2="260" y2="358" className="art-ink" strokeWidth="1.8" />
+      <line x1="260" y1="272" x2="260" y2="362" className="art-ink" strokeWidth="1.8" />
 
-      {/* Лента-закладка с V-вырезом */}
+      {/* Лента-закладка: вдоль верхнего ребра правой страницы */}
       <path
-        d="M226 265h20v20l-10-6.5-10 6.5v-20Z"
+        d="M298 268.8 318 266.6v24l-10-7-10 7v-24Z"
         fill="var(--color-accent)"
         opacity="0.92"
       />
 
-      {/* Строки текста с лёгкой кривизной страниц */}
-      <g fill="none" strokeWidth="1.5" strokeLinecap="round" className="art-dim">
-        <path d="M132 292c40-14 88-14 120 2" />
-        <path d="M130 312c38-14 86-14 122 2" />
-        <path d="M132 332c36-13 80-13 118 2" />
-        <path d="M290 294c34-12 82-12 118 2" />
-        <path d="M296 314c34-12 80-12 116 2" />
-        <path d="M292 334c30-11 74-11 114 2" />
-      </g>
-      {/* Зелёная строка-выделение на правой странице */}
+      {/* Блик-изгиб страниц у корешка */}
       <path
-        d="M294 352c32-11 76-11 112 2"
+        d="M248 273c-9 26-9 61 0 87"
         fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.16"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M272 273c9 26 9 61 0 87"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.16"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+
+      {/* Строки текста: параллельны рёбрам страниц (уклон 14/148) */}
+      <g className="art-dim" strokeWidth="1.6" strokeLinecap="round">
+        <line x1="124" y1="279" x2="246" y2="291" />
+        <line x1="124" y1="294" x2="246" y2="306" />
+        <line x1="124" y1="309" x2="246" y2="321" />
+        <line x1="124" y1="324" x2="246" y2="336" />
+        <line x1="274" y1="291" x2="398" y2="279" />
+        <line x1="274" y1="306" x2="398" y2="294" />
+      </g>
+      {/* Выделенная строка на правой странице — та же геометрия */}
+      <line
+        x1="274"
+        y1="321"
+        x2="398"
+        y2="309"
         stroke="var(--color-accent)"
-        strokeWidth="2"
+        strokeWidth="2.4"
         strokeLinecap="round"
         opacity="0.85"
       />
+      <line x1="274" y1="336" x2="398" y2="324" className="art-dim" strokeWidth="1.6" strokeLinecap="round" />
 
       {/* Подсвеченные тики линейки под книгой */}
       <g className="art-dim" strokeWidth="1.2" strokeLinecap="round">
-        <line x1="84" y1="414" x2="436" y2="414" />
-        <line x1="120" y1="408" x2="120" y2="420" />
-        <line x1="196" y1="410" x2="196" y2="418" />
-        <line x1="260" y1="406" x2="260" y2="422" />
-        <line x1="324" y1="410" x2="324" y2="418" />
-        <line x1="400" y1="408" x2="400" y2="420" />
+        <line x1="84" y1="404" x2="436" y2="404" />
+        <line x1="120" y1="398" x2="120" y2="410" />
+        <line x1="196" y1="400" x2="196" y2="408" />
+        <line x1="260" y1="396" x2="260" y2="412" />
+        <line x1="324" y1="400" x2="324" y2="408" />
+        <line x1="400" y1="398" x2="400" y2="410" />
       </g>
 
       {/* Экран со световыми часами — фирменная модель модуля СТО */}
