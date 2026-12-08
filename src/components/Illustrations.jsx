@@ -100,12 +100,10 @@ export function HeroArt() {
         <line x1="400" y1="396" x2="400" y2="408" />
       </g>
 
-      {/* Искры */}
-      <g className="art-accent-stroke" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M420 300v14M413 307h14" />
-        <path d="M92 76v10M87 81h10" />
-      </g>
+      {/* Искры убраны: случайные плюсики выглядели как артефакты */}
       <circle cx="310" cy="406" r="3" className="art-accent-fill" opacity="0.55" />
+      <circle cx="420" cy="304" r="3.5" className="art-accent-fill" opacity="0.8" />
+      <circle cx="94" cy="80" r="3" className="art-accent-fill" opacity="0.6" />
     </svg>
   )
 }
@@ -154,7 +152,7 @@ export function StudentArt() {
       />
       <circle cx="167" cy="28" r="2.4" className="art-accent-fill" />
 
-      <path d="M34 44v11M28.5 49.5h11" className="art-accent-stroke" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="34" cy="49" r="3.5" className="art-accent-fill" opacity="0.8" />
     </svg>
   )
 }
@@ -226,7 +224,7 @@ export function TeacherArt() {
         strokeLinejoin="round"
       />
 
-      <path d="M30 116v11M24.5 121.5h11" className="art-accent-stroke" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="30" cy="121" r="3.5" className="art-accent-fill" opacity="0.8" />
     </svg>
   )
 }

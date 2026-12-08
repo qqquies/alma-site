@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import useAnimationFrame from '../../lib/useAnimationFrame'
+import { simPalette } from './simPalette'
 import './LightClockSim.css'
 
 const VIEW_W = 640
@@ -57,17 +58,17 @@ function LightClockSim() {
     setMovCount(0)
   }
 
-  function drawMirrors(ctx, x) {
-    ctx.fillStyle = '#8fa39a'
+  function drawMirrors(ctx, x, palette) {
+    ctx.fillStyle = palette.dim
     ctx.fillRect(x - MIRROR_HALF_W, MIRROR_TOP - 3, MIRROR_HALF_W * 2, 6)
     ctx.fillRect(x - MIRROR_HALF_W, MIRROR_BOTTOM - 3, MIRROR_HALF_W * 2, 6)
   }
 
-  function drawPhoton(ctx, x, y) {
+  function drawPhoton(ctx, x, y, palette) {
     ctx.beginPath()
     ctx.arc(x, y, 6, 0, Math.PI * 2)
-    ctx.fillStyle = '#6fcd97'
-    ctx.shadowColor = '#6fcd97'
+    ctx.fillStyle = palette.accentStrong
+    ctx.shadowColor = palette.accentStrong
     ctx.shadowBlur = 14
     ctx.fill()
     ctx.shadowBlur = 0
@@ -75,8 +76,9 @@ function LightClockSim() {
 
   function drawFrame(movY) {
     const ctx = canvasRef.current.getContext('2d')
+    const palette = simPalette()
 
-    ctx.fillStyle = '#131719'
+    ctx.fillStyle = palette.bg
     ctx.fillRect(0, 0, VIEW_W, VIEW_H)
 
     if (trail.current.length > 1) {
@@ -85,20 +87,22 @@ function LightClockSim() {
       for (const point of trail.current) {
         ctx.lineTo(point.x, point.y)
       }
-      ctx.strokeStyle = 'rgba(63, 174, 118, 0.35)'
+      ctx.strokeStyle = palette.accent
+      ctx.globalAlpha = 0.35
       ctx.lineWidth = 2
       ctx.stroke()
+      ctx.globalAlpha = 1
     }
 
-    drawMirrors(ctx, REST_X)
-    drawMirrors(ctx, movX.current)
-    drawPhoton(ctx, REST_X, restY.current)
-    drawPhoton(ctx, movX.current, movY)
+    drawMirrors(ctx, REST_X, palette)
+    drawMirrors(ctx, movX.current, palette)
+    drawPhoton(ctx, REST_X, restY.current, palette)
+    drawPhoton(ctx, movX.current, movY, palette)
 
-    ctx.fillStyle = '#99a39d'
+    ctx.fillStyle = palette.dim
     ctx.font = '13px "Segoe UI", sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText('Покоится', REST_X, VIEW_H - 12)
+    ctx.fillText('Покоятся', REST_X, VIEW_H - 12)
     ctx.fillText('Движется →', movX.current, VIEW_H - 12)
   }
 

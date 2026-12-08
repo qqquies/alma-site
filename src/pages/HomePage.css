@@ -229,7 +229,9 @@
 
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Пять карточек в один ряд на широких экранах, без одинокой карточки
+     во второй строке. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -238,6 +240,10 @@
   border-top: 1px solid var(--color-border-strong);
   border-radius: 0 0 12px 12px;
   transition: background-color 0.2s;
+  /* Карточки в ряду одной высоты: заголовки выровнены, текст начинается
+     с одной линии, несмотря на разное число строк заголовка. */
+  display: flex;
+  flex-direction: column;
 }
 
 .feature-card:hover {
@@ -254,9 +260,9 @@
 .feature-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--color-accent-soft);
   color: var(--color-accent-strong);
 }
@@ -272,6 +278,8 @@
   margin: 14px 0 8px;
   font-size: 19px;
   line-height: 1.25;
+  /* Резерв под две строки заголовка — карточки не «прыгают». */
+  min-height: calc(2.5em);
 }
 
 .feature-card p {

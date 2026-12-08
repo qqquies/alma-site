@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import useAnimationFrame from '../../lib/useAnimationFrame'
+import { simPalette } from './simPalette'
 import './LightningTrainSim.css'
 
 const VIEW_W = 640
@@ -37,6 +38,31 @@ function LightningTrainSim() {
     canvas.getContext('2d').scale(dpr, dpr)
   }, [])
 
+  // Стартовый кадр: до запуска опыта на холсте видно сцену целиком,
+  // а не пустой прямоугольник. Эффект после инициализации холста.
+  useEffect(() => {
+    if (phase !== 'running') {
+      drawFrame(0)
+    }
+    // drawFrame читает только ref'ы и палитру темы.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, vFrac])
+
+  // Смена темы оформления: перерисовываем застывший кадр в новых цветах.
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      if (phase !== 'running') {
+        drawFrame(0)
+      }
+    })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
+
   function handleStart() {
     timeRef.current = 0
     flagsRef.current = { passRight: false, passLeft: false, platBoth: false }
@@ -52,10 +78,11 @@ function LightningTrainSim() {
     return value.toFixed(1).replace('.', ',')
   }
 
-  function drawBolt(ctx, x) {
+  function drawBolt(ctx, x, palette) {
     const baseY = RAIL_Y - 30
-    ctx.strokeStyle = '#6fcd97'
+    ctx.strokeStyle = palette.accentStrong
     ctx.lineWidth = 2
+    ctx.lineJoin = 'round'
     ctx.beginPath()
     ctx.moveTo(x + 8, baseY - 62)
     ctx.lineTo(x - 4, baseY - 34)
@@ -63,14 +90,15 @@ function LightningTrainSim() {
     ctx.lineTo(x - 7, baseY)
     ctx.stroke()
     ctx.lineWidth = 1
+    ctx.lineJoin = 'miter'
   }
 
-  function drawTrain(ctx, trainCenter) {
+  function drawTrain(ctx, trainCenter, palette) {
     const fx = trainCenter + LOCO_W / 2
     const roofY = RAIL_Y - LOCO_H
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'
-    ctx.fillStyle = '#223038'
+    ctx.strokeStyle = palette.outline
+    ctx.fillStyle = palette.body
     ctx.beginPath()
     ctx.moveTo(fx - LOCO_W, roofY + 6)
     ctx.quadraticCurveTo(fx - LOCO_W, roofY, fx - LOCO_W + 14, roofY)
@@ -82,10 +110,10 @@ function LightningTrainSim() {
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = '#3a4a52'
+    ctx.fillStyle = palette.bodyDetail
     ctx.fillRect(fx - 54, roofY + 9, 36, 18)
 
-    ctx.strokeStyle = '#55625c'
+    ctx.strokeStyle = palette.dim
     ctx.beginPath()
     ctx.moveTo(fx - 78, roofY)
     ctx.lineTo(fx - 88, roofY - 14)
@@ -96,14 +124,14 @@ function LightningTrainSim() {
     ctx.stroke()
 
     const wx = fx - LOCO_W - 10
-    ctx.fillStyle = '#223038'
+    ctx.fillStyle = palette.body
     ctx.fillRect(wx - WAGON_W, RAIL_Y - WAGON_H, WAGON_W, WAGON_H)
     ctx.strokeRect(wx - WAGON_W, RAIL_Y - WAGON_H, WAGON_W, WAGON_H)
-    ctx.fillStyle = '#3a4a52'
+    ctx.fillStyle = palette.bodyDetail
     ctx.fillRect(wx - 108, RAIL_Y - WAGON_H + 11, 32, 18)
     ctx.fillRect(wx - 62, RAIL_Y - WAGON_H + 11, 32, 18)
 
-    ctx.fillStyle = '#141a1d'
+    ctx.fillStyle = palette.bodyDetail
     for (const wheelDx of [fx - 34, fx - 106, wx - 30, wx - 92]) {
       ctx.beginPath()
       ctx.arc(wheelDx, RAIL_Y + 2, 8, 0, Math.PI * 2)
@@ -111,19 +139,18 @@ function LightningTrainSim() {
       ctx.stroke()
     }
 
-    ctx.fillStyle = '#55625c'
+    ctx.fillStyle = palette.dim
     ctx.fillRect(fx - LOCO_W - 8, RAIL_Y - 14, 10, 4)
 
-    ctx.strokeStyle = '#c9d4cd'
+    ctx.strokeStyle = palette.ink
     ctx.lineWidth = 2
+    // Пассажир: голова над плечами, чтобы не читался как случайный символ.
     ctx.beginPath()
-    ctx.moveTo(fx - 36, roofY + 27)
-    ctx.lineTo(fx - 36, roofY + 18)
-    ctx.moveTo(fx - 43, roofY + 22)
-    ctx.lineTo(fx - 29, roofY + 22)
+    ctx.moveTo(fx - 45, roofY + 27)
+    ctx.quadraticCurveTo(fx - 36, roofY + 15, fx - 27, roofY + 27)
     ctx.stroke()
     ctx.lineWidth = 1
-    ctx.fillStyle = '#c9d4cd'
+    ctx.fillStyle = palette.ink
     ctx.beginPath()
     ctx.arc(fx - 36, roofY + 13, 4.5, 0, Math.PI * 2)
     ctx.fill()
@@ -131,32 +158,53 @@ function LightningTrainSim() {
 
   function drawFrame(t) {
     const ctx = canvasRef.current.getContext('2d')
+    const palette = simPalette()
     const v = vFracRef.current * LIGHT_SPEED
 
-    ctx.fillStyle = '#131719'
+    ctx.fillStyle = palette.bg
     ctx.fillRect(0, 0, VIEW_W, VIEW_H)
 
     if (t > 0) {
       for (const strikeX of [LEFT_X, RIGHT_X]) {
         ctx.beginPath()
         ctx.arc(strikeX, RAIL_Y - 28, radius(t), 0, Math.PI * 2)
-        ctx.strokeStyle = 'rgba(111, 205, 151, 0.45)'
+        ctx.strokeStyle = palette.accent
+        ctx.globalAlpha = 0.45
         ctx.lineWidth = 2
         ctx.stroke()
+        ctx.globalAlpha = 1
       }
       ctx.lineWidth = 1
     }
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)'
+    // Метки мест вспышек на платформе: видно, откуда стартовал свет.
+    for (const strikeX of [LEFT_X, RIGHT_X]) {
+      ctx.strokeStyle = palette.accentStrong
+      ctx.globalAlpha = 0.5
+      ctx.beginPath()
+      ctx.moveTo(strikeX, RAIL_Y + 4)
+      ctx.lineTo(strikeX, RAIL_Y + 14)
+      ctx.stroke()
+      ctx.globalAlpha = 1
+    }
+
+    // Рельс со шпалами.
+    ctx.fillStyle = palette.dim
+    ctx.globalAlpha = 0.55
+    for (let x = 8; x < VIEW_W; x += 28) {
+      ctx.fillRect(x, RAIL_Y + 13, 12, 2)
+    }
+    ctx.globalAlpha = 1
+    ctx.fillStyle = palette.dim
     ctx.fillRect(0, RAIL_Y + 9, VIEW_W, 2)
 
-    drawBolt(ctx, LEFT_X)
-    drawBolt(ctx, RIGHT_X)
+    drawBolt(ctx, LEFT_X, palette)
+    drawBolt(ctx, RIGHT_X, palette)
 
     const trainCenter = CENTER_X + v * t
-    drawTrain(ctx, trainCenter)
+    drawTrain(ctx, trainCenter, palette)
 
-    ctx.fillStyle = '#20252a'
+    ctx.fillStyle = palette.platform
     ctx.beginPath()
     ctx.moveTo(CENTER_X - 120, 252)
     ctx.lineTo(CENTER_X + 120, 252)
@@ -164,8 +212,10 @@ function LightningTrainSim() {
     ctx.lineTo(CENTER_X - 100, 238)
     ctx.closePath()
     ctx.fill()
+    ctx.strokeStyle = palette.outline
+    ctx.stroke()
 
-    ctx.strokeStyle = '#c9d4cd'
+    ctx.strokeStyle = palette.ink
     ctx.lineWidth = 2
     ctx.beginPath()
     ctx.arc(CENTER_X, 208, 5, 0, Math.PI * 2)
@@ -180,11 +230,12 @@ function LightningTrainSim() {
     ctx.stroke()
     ctx.lineWidth = 1
 
-    ctx.fillStyle = '#99a39d'
+    ctx.fillStyle = palette.dim
     ctx.font = '13px "Segoe UI", sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText('человек на платформе', CENTER_X, 192)
-    ctx.fillText('пассажир', trainCenter, RAIL_Y - LOCO_H - 22)
+    // Подпись над кабиной локомотива, а не под платформой.
+    ctx.fillText('пассажир', trainCenter + LOCO_W / 2 - 36, RAIL_Y - LOCO_H - 10)
   }
 
   useAnimationFrame(

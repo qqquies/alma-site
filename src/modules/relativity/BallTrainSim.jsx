@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import useAnimationFrame from '../../lib/useAnimationFrame'
+import { simPalette } from './simPalette'
 import './BallTrainSim.css'
 
 const VIEW_W = 640
@@ -39,15 +40,15 @@ function BallTrainSim() {
     setBallFlying(true)
   }
 
-  function drawLabel(ctx, text, x, y) {
-    ctx.fillStyle = '#99a39d'
+  function drawLabel(ctx, text, x, y, palette) {
+    ctx.fillStyle = palette.dim
     ctx.font = '13px "Segoe UI", sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(text, x, y)
   }
 
-  function drawStickman(ctx, x, feetY) {
-    ctx.strokeStyle = '#c9d4cd'
+  function drawStickman(ctx, x, feetY, palette) {
+    ctx.strokeStyle = palette.ink
     ctx.lineWidth = 2
     ctx.beginPath()
     ctx.arc(x, feetY - 34, 5, 0, Math.PI * 2)
@@ -63,31 +64,31 @@ function BallTrainSim() {
     ctx.lineWidth = 1
   }
 
-  function drawPassenger(ctx, px, roofY) {
-    ctx.strokeStyle = '#c9d4cd'
+  function drawPassenger(ctx, px, roofY, palette) {
+    ctx.strokeStyle = palette.ink
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.moveTo(px, roofY + 27)
-    ctx.lineTo(px, roofY + 18)
-    ctx.moveTo(px - 7, roofY + 22)
-    ctx.lineTo(px + 7, roofY + 22)
+    ctx.moveTo(px - 9, roofY + 27)
+    ctx.quadraticCurveTo(px, roofY + 15, px + 9, roofY + 27)
     ctx.stroke()
     ctx.lineWidth = 1
-    ctx.fillStyle = '#c9d4cd'
+    ctx.fillStyle = palette.ink
     ctx.beginPath()
     ctx.arc(px, roofY + 13, 4.5, 0, Math.PI * 2)
     ctx.fill()
   }
 
-  function drawTrain(ctx) {
+  function drawTrain(ctx, palette) {
     const fx = frontX.current
     const roofY = RAIL_Y - LOCO_H
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)'
+    ctx.fillStyle = palette.dim
+    ctx.globalAlpha = 0.55
     ctx.fillRect(0, RAIL_Y + 9, VIEW_W, 2)
+    ctx.globalAlpha = 1
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'
-    ctx.fillStyle = '#223038'
+    ctx.strokeStyle = palette.outline
+    ctx.fillStyle = palette.body
     ctx.beginPath()
     ctx.moveTo(fx - LOCO_W, roofY + 6)
     ctx.quadraticCurveTo(fx - LOCO_W, roofY, fx - LOCO_W + 14, roofY)
@@ -99,11 +100,11 @@ function BallTrainSim() {
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = '#3a4a52'
+    ctx.fillStyle = palette.bodyDetail
     ctx.fillRect(fx - 54, roofY + 9, 36, 18)
     ctx.fillRect(fx - 100, roofY + 9, 36, 18)
 
-    ctx.strokeStyle = '#55625c'
+    ctx.strokeStyle = palette.dim
     ctx.beginPath()
     ctx.moveTo(fx - 78, roofY)
     ctx.lineTo(fx - 88, roofY - 14)
@@ -114,14 +115,14 @@ function BallTrainSim() {
     ctx.stroke()
 
     const wx = fx - LOCO_W - GAP
-    ctx.fillStyle = '#223038'
+    ctx.fillStyle = palette.body
     ctx.fillRect(wx - WAGON_W, RAIL_Y - WAGON_H, WAGON_W, WAGON_H)
     ctx.strokeRect(wx - WAGON_W, RAIL_Y - WAGON_H, WAGON_W, WAGON_H)
-    ctx.fillStyle = '#3a4a52'
+    ctx.fillStyle = palette.bodyDetail
     ctx.fillRect(wx - 108, RAIL_Y - WAGON_H + 11, 32, 18)
     ctx.fillRect(wx - 62, RAIL_Y - WAGON_H + 11, 32, 18)
 
-    ctx.fillStyle = '#141a1d'
+    ctx.fillStyle = palette.bodyDetail
     for (const wheelDx of [fx - 34, fx - 106, wx - 30, wx - 92]) {
       ctx.beginPath()
       ctx.arc(wheelDx, RAIL_Y + 2, 8, 0, Math.PI * 2)
@@ -129,35 +130,38 @@ function BallTrainSim() {
       ctx.stroke()
     }
 
-    ctx.fillStyle = '#55625c'
+    ctx.fillStyle = palette.dim
     ctx.fillRect(fx - LOCO_W - 8, RAIL_Y - 14, 10, 4)
 
-    drawPassenger(ctx, fx - 36, roofY)
+    drawPassenger(ctx, fx - 36, roofY, palette)
   }
 
   function drawFrame() {
     const ctx = canvasRef.current.getContext('2d')
+    const palette = simPalette()
 
-    ctx.fillStyle = '#131719'
+    ctx.fillStyle = palette.bg
     ctx.fillRect(0, 0, VIEW_W, VIEW_H)
 
-    drawTrain(ctx)
+    drawTrain(ctx, palette)
 
-    ctx.fillStyle = '#20252a'
+    ctx.fillStyle = palette.platform
     ctx.fillRect(40, 138, 180, 14)
-    ctx.fillStyle = '#181f24'
+    ctx.fillStyle = palette.body
+    ctx.globalAlpha = 0.7
     ctx.fillRect(52, 152, 10, 96)
     ctx.fillRect(196, 152, 10, 96)
+    ctx.globalAlpha = 1
 
-    drawStickman(ctx, 130, 138)
+    drawStickman(ctx, 130, 138, palette)
 
-    drawLabel(ctx, 'человек на платформе', 130, 94)
+    drawLabel(ctx, 'человек на платформе', 130, 94, palette)
 
     if (ballActive.current) {
       ctx.beginPath()
       ctx.arc(ballX.current, RAIL_Y - 56, 7, 0, Math.PI * 2)
-      ctx.fillStyle = '#6fcd97'
-      ctx.shadowColor = '#6fcd97'
+      ctx.fillStyle = palette.accentStrong
+      ctx.shadowColor = palette.accentStrong
       ctx.shadowBlur = 14
       ctx.fill()
       ctx.shadowBlur = 0
@@ -166,6 +170,7 @@ function BallTrainSim() {
         `мяч: ${trainSpeed + ballSpeed} м/с`,
         Math.min(ballX.current, VIEW_W - 60),
         RAIL_Y - 74,
+        palette,
       )
     }
   }
