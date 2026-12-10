@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Bot,
@@ -66,6 +67,33 @@ const SOURCES = [
     link: 'PptxGenJS',
   },
 ]
+
+// Фото автора: public/images/author.jpg. Если файла нет — нейтральный
+// плейсхолдер с инициалами, вёрстка не ломается. Когда файл добавят,
+// он подхватится сам.
+function AuthorPhoto() {
+  const [failed, setFailed] = useState(false)
+
+  if (failed) {
+    return (
+      <span className="about-author-photo about-author-photo--empty" aria-hidden="true">
+        АН
+      </span>
+    )
+  }
+
+  return (
+    <img
+      className="about-author-photo"
+      src={`${import.meta.env.BASE_URL}images/author.jpg`}
+      alt="Аюр Норбоев"
+      width="140"
+      height="140"
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  )
+}
 
 function AboutPage() {
   return (
@@ -172,6 +200,33 @@ function AboutPage() {
           Скорость и цена важны для школьного проекта, который должен
           оставаться бесплатным.
         </p>
+      </Reveal>
+
+      <Reveal as="section" className="about-author">
+        <AuthorPhoto />
+        <div>
+          <span className="kicker">Об авторе</span>
+          <h2 className="section-title">Аюр Норбоев</h2>
+          <p className="about-author-meta">
+            Агинская средняя общеобразовательная школа №2 · 8 класс
+          </p>
+          <p className="about-author-role">
+            Идея, архитектура, постановка задач, тестирование и поддержка.
+            Код написан с помощью ИИ-агента под моим управлением.
+          </p>
+          <p className="about-author-open">
+            Проект развивается открыто, история изменений — в{' '}
+            <a
+              href="https://github.com/qqquies/alma-site/commits/main/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              репозитории
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            .
+          </p>
+        </div>
       </Reveal>
 
       <Reveal as="section" className="about-next">

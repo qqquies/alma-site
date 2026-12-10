@@ -109,6 +109,70 @@
   scroll-margin-top: 96px;
 }
 
+/* ---------- Об авторе ---------- */
+
+.about-author {
+  margin-top: 88px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-bg-soft);
+}
+
+.about-author-photo {
+  flex: 0 0 auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--color-border-strong);
+}
+
+.about-author-photo--empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.about-author-meta {
+  margin-top: 10px;
+  color: var(--color-text-dim);
+  font-size: 15px;
+}
+
+.about-author-role {
+  margin-top: 12px;
+  max-width: 620px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.about-author-open {
+  margin-top: 12px;
+  font-size: 14.5px;
+  color: var(--color-text-dim);
+}
+
+.about-author-open a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.about-author-open a:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
 .about-sources .kicker {
   margin-bottom: 14px;
 }
@@ -297,8 +361,23 @@
   .about-story,
   .about-principles,
   .about-sources,
+  .about-author,
   .about-next {
     margin-top: 60px;
+  }
+
+  .about-author {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 26px 20px;
+  }
+
+  .about-author-photo,
+  .about-author-photo--empty {
+    width: 110px;
+    height: 110px;
+    font-size: 34px;
   }
 
   .principles-grid,

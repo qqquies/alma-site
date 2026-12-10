@@ -111,7 +111,17 @@ function Layout({ children }) {
           </nav>
 
           <p className="footer-note">
-            Школьный проект · 2026
+            Разработчик: Аюр Норбоев, ученик 8 класса · Агинская средняя
+            общеобразовательная школа №2
+            <br />
+            <a
+              href="https://github.com/qqquies/alma-site"
+              target="_blank"
+              rel="noreferrer"
+            >
+              исходный код
+            </a>{' '}
+            · alma-edu.ru · 2026
             <br />
             Сделано для тех, кому важно понять.
           </p>
